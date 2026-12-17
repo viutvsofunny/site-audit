@@ -1,1 +1,1301 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bi-Weekly Site Audit</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <meta name="theme-color" content="#1E3A5F" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="SiteAudit" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <style>
+    :root {
+      --navy: #1E3A5F;
+      --navy-dark: #0F233D;
+      --bg: #F1F5F9;
+      --card: #FFFFFF;
+      --text: #0F172A;
+      --muted: #64748B;
+      --border: #CBD5E1;
+      --amber: #F59E0B;
+      --red: #DC2626;
+      --green: #16A34A;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); padding-bottom: 100px;
+    }
+    header {
+      background: var(--navy); color: #fff; padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 40; box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    header h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: 0.2px; }
+    header .sub { font-size: 11px; opacity: 0.8; display: block; margin-top: 2px; }
+    .icon-btn {
+      background: rgba(255,255,255,0.15); color: #fff; border: none;
+      border-radius: 8px; padding: 7px 11px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    main { max-width: 680px; margin: 0 auto; padding: 14px; }
+    .card {
+      background: var(--card); border-radius: var(--radius); padding: 14px;
+      margin-bottom: 12px; box-shadow: 0 1px 3px rgba(15,23,42,0.08); border: 1px solid #E2E8F0;
+    }
+    .card h2 { margin: 0 0 10px; font-size: 15px; color: var(--navy); display: flex; justify-content: space-between; align-items: center; }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin: 10px 0 4px; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 9px; font-size: 16px; background: #fff; color: var(--text);
+    }
+    textarea { min-height: 70px; resize: vertical; }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .row > * { flex: 1; }
+    .field-wrap { position: relative; display: flex; gap: 6px; align-items: flex-start; }
+    .field-wrap input, .field-wrap textarea { flex: 1; }
+    .clear-btn {
+      flex: 0 0 auto; background: #E2E8F0; color: #475569; border: none;
+      border-radius: 8px; padding: 11px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      width: 100%; padding: 12px 14px; border: none; border-radius: 10px;
+      font-size: 15px; font-weight: 700; cursor: pointer; transition: opacity 0.15s;
+      text-decoration: none;
+    }
+    .btn:active { opacity: 0.85; }
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-success { background: var(--green); color: #fff; }
+    .btn-danger { background: var(--red); color: #fff; }
+    .btn-outline { background: #fff; color: var(--navy); border: 1.5px solid var(--navy); }
+    .btn-sm { padding: 7px 10px; font-size: 12px; width: auto; border-radius: 8px; }
+    .tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px;
+    }
+    .tab {
+      padding: 10px 6px; text-align: center; border-radius: 10px; font-size: 13px; font-weight: 700;
+      background: #E2E8F0; color: #334155; border: none; cursor: pointer;
+    }
+    .tab.active { background: var(--navy); color: #fff; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chip {
+      background: #F1F5F9; color: #1E293B; border: 1px solid #CBD5E1;
+      border-radius: 999px; padding: 6px 11px; font-size: 12.5px; cursor: pointer; font-weight: 500;
+    }
+    .chip.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .chip-party { background: #EFF6FF; color: #1D4ED8; border-color: #BFDBFE; }
+    .chip-floor { background: #F8FAFC; font-weight: 700; }
+    .status-group { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px; }
+    .status-pill {
+      padding: 9px 2px; text-align: center; border-radius: 9px; font-size: 12.5px; font-weight: 700;
+      border: 1.5px solid var(--border); background: #fff; cursor: pointer; color: #334155;
+    }
+    .status-pill.selected[data-st="In Order"],
+    .status-pill.selected[data-st="Closed"] { background: #DCFCE7; border-color: var(--green); color: #166534; }
+    .status-pill.selected[data-st="Open"] { background: #FEF3C7; border-color: var(--amber); color: #92400E; }
+    .status-pill.selected[data-st="Critical"] { background: #FEE2E2; border-color: var(--red); color: #991B1B; }
+    .photos-row { display: flex; gap: 8px; overflow-x: auto; padding: 6px 0; }
+    .photo-thumb {
+      position: relative; flex: 0 0 84px; height: 84px; border-radius: 8px; overflow: hidden;
+      border: 1px solid var(--border); background: #000;
+    }
+    .photo-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .photo-thumb button {
+      position: absolute; top: 2px; right: 2px; background: rgba(0,0,0,0.7); color: #fff;
+      border: none; border-radius: 50%; width: 22px; height: 22px; font-size: 12px; cursor: pointer;
+    }
+    .photo-thumb .edit-tag {
+      position: absolute; bottom: 0; left: 0; right: 0; background: rgba(15,23,42,0.75);
+      color: #fff; font-size: 10px; text-align: center; padding: 2px 0;
+    }
+    .finding-item {
+      border-left: 4px solid var(--amber); background: #fff; border-radius: 8px;
+      padding: 10px 12px; margin-bottom: 8px; border-top: 1px solid #E2E8F0;
+      border-right: 1px solid #E2E8F0; border-bottom: 1px solid #E2E8F0;
+    }
+    .finding-item.InOrder,
+    .finding-item.Closed { border-left-color: var(--green); }
+    .finding-item.Critical { border-left-color: var(--red); }
+    .badge {
+      display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 700;
+    }
+    .badge-ref { background: var(--navy); color: #fff; margin-right: 4px; }
+    .badge-InOrder,
+    .badge-Closed { background: #DCFCE7; color: #166534; }
+    .badge-Open { background: #FEF3C7; color: #92400E; }
+    .badge-Critical { background: #FEE2E2; color: #991B1B; }
+    .bottom-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
+      border-top: 1px solid #CBD5E1; padding: 10px 14px;
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
+      display: flex; gap: 8px; z-index: 40;
+    }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.65); z-index: 100;
+      display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto;
+      border-radius: 14px; padding: 16px;
+    }
+    .modal h3 { margin: 0 0 10px; font-size: 16px; color: var(--navy); }
+    .progress-bar-wrap {
+      width: 100%; height: 12px; background: #E2E8F0; border-radius: 999px; overflow: hidden; margin: 10px 0;
+    }
+    .progress-bar-fill {
+      height: 100%; background: var(--navy); width: 0%; transition: width 0.25s;
+    }
+    canvas#drawCanvas {
+      max-width: 100%; max-height: 55vh; width: auto; height: auto; margin: 0 auto;
+      border: 1px solid var(--border); border-radius: 8px;
+      touch-action: none; background: #000; display: block;
+    }
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .action-row { display: flex; gap: 6px; margin-bottom: 6px; align-items: center; }
+    .action-row input { flex: 1; font-size: 16px; padding: 8px 10px; }
+  </style>
+</head>
+<body>
 
+<header>
+  <div>
+    <h1>SiteAudit</h1>
+    <span class="sub" id="headerSub">Bi-Weekly Site Audit</span>
+  </div>
+  <div style="display:flex; gap:6px;">
+    <button class="icon-btn" id="btnSettings" onclick="openSettingsModal()">⚙️ 設定</button>
+    <button class="icon-btn hidden" id="btnBackHome" onclick="backToSetup()">返回</button>
+  </div>
+</header>
+
+<main>
+  <!-- 1. 登入畫面 -->
+  <section id="viewLogin" class="card" style="margin-top:24px;">
+    <h2 style="font-size:18px;">🔐 登入 SiteAudit</h2>
+    <p class="muted" style="margin:0 0 10px;">密碼由 GAS 後端加密驗證，成功後將簽發 12 小時有效憑證。</p>
+    <label for="loginPwd">登入密碼</label>
+    <input type="password" id="loginPwd" placeholder="輸入 APP_PASSWORD" onkeydown="if(event.key==='Enter') doLogin()" />
+    <div id="loginError" style="color:var(--red); font-size:13px; margin-top:8px;"></div>
+    <button class="btn btn-primary" style="margin-top:12px;" id="btnLogin" onclick="doLogin()">登入</button>
+  </section>
+
+  <!-- 2. 開新巡查 / 選擇地盤 -->
+  <section id="viewSetup" class="hidden">
+    <div class="card">
+      <h2>1. 選擇地盤與基本資料</h2>
+      <label>地盤（本地顯示真名，雲端只傳代號）</label>
+      <select id="setupSiteSelect" onchange="onSiteSelected()"></select>
+      <div class="row">
+        <div>
+          <label>巡查日期</label>
+          <input type="date" id="setupDate" />
+        </div>
+        <div>
+          <label>天氣</label>
+          <select id="setupWeather">
+            <option>Fine / Sunny</option>
+            <option>Cloudy</option>
+            <option>Rainy</option>
+            <option>Amber/Red Rain</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>Audited by</label>
+          <input type="text" id="setupAuditedBy" placeholder="你的姓名/職銜" />
+        </div>
+        <div>
+          <label>Accompanied by</label>
+          <input type="text" id="setupAccompaniedBy" placeholder="RE / Site Agent" />
+        </div>
+      </div>
+      <button class="btn btn-primary" style="margin-top:14px;" onclick="startOrResumeAudit()">開始新巡查</button>
+    </div>
+
+    <div class="card" id="draftCard" style="display:none;">
+      <h2>💾 偵測到離線未上載草稿</h2>
+      <div id="draftInfo" class="muted" style="margin-bottom:10px;"></div>
+      <div class="row">
+        <button class="btn btn-success" onclick="resumeDraft()">繼續草稿</button>
+        <button class="btn btn-outline" onclick="discardDraft()">丟棄草稿</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 行 Site 記錄主畫面 -->
+  <section id="viewAudit" class="hidden">
+    <div class="card" style="padding:10px 12px; background:#EFF6FF; border-color:#BFDBFE;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <strong id="auditSiteLabel" style="color:var(--navy); font-size:14px;"></strong>
+          <div class="muted" id="auditMetaLabel"></div>
+        </div>
+        <span class="badge badge-ref" id="savedCountBadge">0 項</span>
+      </div>
+    </div>
+
+    <!-- 3 大範疇 Tab -->
+    <div class="tabs">
+      <button class="tab active" data-cat="Quality" onclick="switchCategory('Quality')">A. Quality</button>
+      <button class="tab" data-cat="RFI" onclick="switchCategory('RFI')">B. RFI</button>
+      <button class="tab" data-cat="Safety" onclick="switchCategory('Safety')">C. Safety</button>
+    </div>
+
+    <!-- RFI 總數與彈性句式 (只在 RFI Tab 顯示) -->
+    <div class="card hidden" id="rfiSummaryCard">
+      <h2>RFI 狀態對比</h2>
+      <div class="row">
+        <div>
+          <label>最新 "Not in Order" 總數</label>
+          <input type="number" id="rfiNotInOrder" placeholder="例如 77" oninput="saveDraftState()" />
+        </div>
+        <div>
+          <label>上期數字 (自動帶出)</label>
+          <input type="number" id="rfiPrevCount" placeholder="例如 85" oninput="saveDraftState()" />
+        </div>
+      </div>
+      <label>RFI 摘要句式</label>
+      <div class="field-wrap">
+        <input type="text" id="rfiSummaryText" placeholder="例：77 RFIs are currently 'Not in Order' (vs 85 in last audit)." oninput="saveDraftState()" />
+        <button class="clear-btn" onclick="clearField('rfiSummaryText'); saveDraftState();">× Clear</button>
+      </div>
+      <div class="chips">
+        <span class="chip" onclick="applyRfiTemplate(1)">目前總數對比上期</span>
+        <span class="chip" onclick="applyRfiTemplate(2)">舊單未清＋今期新單</span>
+        <span class="chip" onclick="applyRfiTemplate(3)">本期無結構異常 RFI</span>
+      </div>
+    </div>
+
+    <!-- 新增 / 編輯 Finding 表單 -->
+    <div class="card" id="findingFormCard">
+      <h2 id="formHeading"><span>新增記錄</span> <button class="btn btn-outline btn-sm hidden" id="btnCancelEdit" onclick="resetForm()">取消編輯</button></h2>
+
+      <!-- Quality 6 大工種切換 Pills -->
+      <div id="tradeSection">
+        <label>工種 (Trade)</label>
+        <div class="chips" id="tradePills"></div>
+      </div>
+
+      <!-- Item -->
+      <label>抽查項目 (Item)</label>
+      <div class="field-wrap">
+        <input type="text" id="fItem" placeholder="選擇下方快選或手動輸入" />
+        <button class="clear-btn" onclick="clearField('fItem')">× Clear</button>
+      </div>
+      <div class="chips" id="itemChips"></div>
+
+      <!-- Location -->
+      <label style="display:flex; justify-content:space-between; align-items:center;">
+        <span>位置 (Location)</span>
+        <button type="button" class="chip" style="padding:2px 8px; font-size:11px;" onclick="copyLastLocation()">沿用上一項位置</button>
+      </label>
+      <div class="field-wrap">
+        <input type="text" id="fLocation" placeholder="如：3/F Column C5B" />
+        <button class="clear-btn" onclick="clearField('fLocation')">× Clear</button>
+      </div>
+      <div class="chips" id="locationChips"></div>
+
+      <!-- Description -->
+      <label>觀察描述 (Description)</label>
+      <div class="field-wrap">
+        <textarea id="fDesc" placeholder="點擊下方常用句式或輸入細節"></textarea>
+        <button class="clear-btn" onclick="clearField('fDesc')">× Clear</button>
+      </div>
+      <div class="chips" id="descChips"></div>
+
+      <!-- Status -->
+      <label>狀態 (Status)</label>
+      <div class="status-group">
+        <div class="status-pill" data-st="In Order" onclick="setStatus('In Order')">In Order</div>
+        <div class="status-pill selected" data-st="Open" onclick="setStatus('Open')">Open</div>
+        <div class="status-pill" data-st="Critical" onclick="setStatus('Critical')">Critical</div>
+        <div class="status-pill" data-st="Closed" onclick="setStatus('Closed')">Closed</div>
+      </div>
+
+      <!-- Follow-up Actions (支援多條) -->
+      <label style="display:flex; justify-content:space-between; align-items:center;">
+        <span>Follow-up Action & Party</span>
+        <button type="button" class="chip" style="padding:2px 8px; font-size:11px;" onclick="addActionRow('')">+ Add Action</button>
+      </label>
+      <div id="actionsContainer"></div>
+      <div class="chips" id="partyChips"></div>
+      <div class="chips" id="actionChips"></div>
+
+      <!-- Photos (最多 3 張) -->
+      <label>相片記錄（最多 3 張，自動壓縮至 ~1000px 並移除 GPS/EXIF）</label>
+      <div class="row">
+        <button type="button" class="btn btn-outline btn-sm" style="flex:1;" onclick="document.getElementById('photoInputCam').click()">📷 即影即有</button>
+        <button type="button" class="btn btn-outline btn-sm" style="flex:1;" onclick="document.getElementById('photoInputGal').click()">🖼️ 從相簿揀</button>
+      </div>
+      <input type="file" id="photoInputCam" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoFiles(this.files)" />
+      <input type="file" id="photoInputGal" accept="image/*" multiple class="hidden" onchange="handlePhotoFiles(this.files)" />
+      <div class="photos-row" id="photosPreview"></div>
+
+      <button class="btn btn-primary" style="margin-top:12px;" id="btnSaveFinding" onclick="saveFinding()">加入記錄</button>
+    </div>
+
+    <!-- 已記錄清單 -->
+    <div class="card">
+      <h2>已記錄項目清單</h2>
+      <div id="findingsList"><p class="muted">暫未有記錄。</p></div>
+    </div>
+  </section>
+</main>
+
+<!-- 底部操作列 -->
+<div class="bottom-bar hidden" id="auditBottomBar">
+  <button class="btn btn-outline" style="flex:0 0 auto; width:auto;" onclick="openCarryForwardModal()">上期未清 (<span id="carryCount">0</span>)</button>
+  <button class="btn btn-success" style="flex:1;" onclick="startUploadFlow()">上載並生成報告</button>
+</div>
+
+<!-- Modal 1: 地盤管理與本地代號對照表 -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal">
+    <h3>⚙️ 地盤管理 & 本地代號對照表</h3>
+    <p class="muted">真實地盤名稱<strong>只會儲存於本機</strong>，上傳至 Google Sheets / Drive 一律只用代號。</p>
+    <div class="row">
+      <input type="text" id="newSiteCode" placeholder="雲端代號 (如 Project C)" />
+      <input type="text" id="newSiteReal" placeholder="本地真名 (如 XX學校)" />
+    </div>
+    <input type="text" id="newSiteContractor" placeholder="承建商 (可選)" style="margin-top:6px;" />
+    <button class="btn btn-primary btn-sm" style="margin-top:8px; width:100%;" onclick="addNewSite()">＋ 新增地盤</button>
+
+    <hr style="border:none; border-top:1px solid #E2E8F0; margin:14px 0;" />
+    <div id="sitesListContainer" style="max-height:200px; overflow-y:auto;"></div>
+
+    <hr style="border:none; border-top:1px solid #E2E8F0; margin:14px 0;" />
+    <div class="row">
+      <button class="btn btn-outline btn-sm" onclick="exportSiteMap()">匯出對照表 JSON</button>
+      <button class="btn btn-outline btn-sm" onclick="document.getElementById('importMapInput').click()">匯入對照表 JSON</button>
+      <input type="file" id="importMapInput" accept=".json" class="hidden" onchange="importSiteMap(this.files[0])" />
+    </div>
+    <div class="row" style="margin-top:14px;">
+      <button class="btn btn-danger btn-sm" style="flex:0 0 auto;" onclick="manualLogout()">登出</button>
+      <button class="btn btn-primary" onclick="closeModal('settingsModal')">完成</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 2: 上期 Carry-forward 覆檢 -->
+<div class="modal-backdrop" id="carryModal">
+  <div class="modal">
+    <h3>📋 上期未清項目 (Carry-forward)</h3>
+    <div id="carryListContainer"></div>
+    <button class="btn btn-primary" style="margin-top:12px;" onclick="closeModal('carryModal')">關閉</button>
+  </div>
+</div>
+
+<!-- Modal 3: 相片紅圈 / 箭咀標註畫板 -->
+<div class="modal-backdrop" id="drawModal">
+  <div class="modal">
+    <h3>✏️ 標註相片</h3>
+    <div class="row" style="margin-bottom:8px;">
+      <button class="btn btn-sm btn-primary" id="toolCircle" onclick="setDrawTool('circle')">⭕ 紅圈</button>
+      <button class="btn btn-sm btn-outline" id="toolArrow" onclick="setDrawTool('arrow')">↗️ 箭咀</button>
+      <button class="btn btn-sm btn-outline" onclick="undoDraw()">↩️ Undo</button>
+    </div>
+    <canvas id="drawCanvas"></canvas>
+    <div class="row" style="margin-top:10px;">
+      <button class="btn btn-outline" onclick="closeModal('drawModal')">取消</button>
+      <button class="btn btn-success" onclick="saveDrawing()">儲存標註</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 4: 上載進度與完成連結 -->
+<div class="modal-backdrop" id="uploadModal">
+  <div class="modal">
+    <h3 id="uploadTitle">正在上載至雲端…</h3>
+    <div class="muted" id="uploadStepText">準備中…</div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="uploadBar"></div></div>
+    <div id="uploadResult" class="hidden" style="margin-top:12px;"></div>
+    <button class="btn btn-primary hidden" id="btnUploadClose" style="margin-top:12px;" onclick="finishUploadClose()">完成</button>
+  </div>
+</div>
+
+<script>
+// ================= 設定與工具函數 =================
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbx0VzXYxInuZVLmSFtFV79fgMPMUmjk92d5i9Ps44ijTG7QGMHePep-TGTfNw2s1Ljg/exec';
+const TRADES = ['RC', 'Steelworks', 'Foundation', 'ELS', 'Ground Imp.', 'MiC'];
+const DEFAULT_FLOORS = ['G/F','1/F','2/F','3/F','4/F','5/F','6/F','R/F'];
+
+function escapeHtml(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function getLocalDateStr() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+let state = {
+  token: localStorage.getItem('sa_token') || '',
+  expiresAt: Number(localStorage.getItem('sa_token_exp') || 0),
+  sites: JSON.parse(localStorage.getItem('sa_cached_sites') || '[]'),
+  presets: JSON.parse(localStorage.getItem('sa_cached_presets') || '[]'),
+  siteNameMap: JSON.parse(localStorage.getItem('sa_site_map') || '{}'),
+  currentAudit: null,
+  findings: [],
+  openCarryItems: [],
+  currentCategory: 'Quality',
+  currentTrade: 'RC',
+  currentStatus: 'Open',
+  currentPhotos: [],
+  editingIndex: -1,
+  lastLocation: '',
+  activeActionInput: null
+};
+
+function cacheInitData() {
+  try {
+    localStorage.setItem('sa_cached_sites', JSON.stringify(state.sites));
+    localStorage.setItem('sa_cached_presets', JSON.stringify(state.presets));
+  } catch (e) {}
+}
+
+// ================= IndexedDB 離線暫存 =================
+const DB_NAME = 'SiteAuditOfflineDB';
+const DB_STORE = 'draft';
+function openIDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = () => req.result.createObjectStore(DB_STORE);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function idbSet(key, val) {
+  const db = await openIDB();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(DB_STORE, 'readwrite');
+    tx.objectStore(DB_STORE).put(val, key);
+    tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+  });
+}
+async function idbGet(key) {
+  const db = await openIDB();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(DB_STORE, 'readonly');
+    const r = tx.objectStore(DB_STORE).get(key);
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+async function idbClear(key) {
+  const db = await openIDB();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(DB_STORE, 'readwrite');
+    tx.objectStore(DB_STORE).delete(key);
+    tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+  });
+}
+
+// ================= 網路呼叫 (CORS text/plain 避開預檢) =================
+async function callGAS(payload) {
+  const body = Object.assign({}, payload);
+  if (payload.action !== 'login') body.token = state.token;
+  const res = await fetch(GAS_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(body)
+  });
+  const json = await res.json();
+  if (json.authFailed && payload.action !== 'login') {
+    alert('登入已過期，請重新輸入密碼登入。');
+    logoutToLogin();
+  }
+  return json;
+}
+
+// ================= 初始化與登入 =================
+window.addEventListener('DOMContentLoaded', async () => {
+  document.getElementById('setupDate').value = getLocalDateStr();
+  document.getElementById('setupAuditedBy').value = localStorage.getItem('sa_audited_by') || '';
+
+  if (state.token && state.expiresAt > Date.now()) {
+    try {
+      const r = await callGAS({ action: 'init' });
+      if (r.ok) {
+        state.sites = r.sites || [];
+        state.presets = r.presets || [];
+        cacheInitData();
+        showSetupView();
+        return;
+      }
+    } catch (e) {
+      // 完全離線時，沿用本機已快取的地盤與快選庫直接進入
+      const draft = await idbGet('currentDraft');
+      if (draft || state.sites.length > 0) {
+        showSetupView();
+        return;
+      }
+    }
+  }
+  document.getElementById('viewLogin').classList.remove('hidden');
+});
+
+async function doLogin() {
+  const pwd = document.getElementById('loginPwd').value.trim();
+  const errEl = document.getElementById('loginError');
+  errEl.textContent = '';
+  if (!pwd) { errEl.textContent = '請輸入密碼'; return; }
+
+  const btn = document.getElementById('btnLogin');
+  btn.disabled = true; btn.textContent = '驗證中…';
+  try {
+    const r = await callGAS({ action: 'login', password: pwd });
+    if (!r.ok) { errEl.textContent = r.error || '登入失敗'; return; }
+    state.token = r.token; state.expiresAt = r.expiresAt;
+    localStorage.setItem('sa_token', r.token);
+    localStorage.setItem('sa_token_exp', String(r.expiresAt));
+    state.sites = r.sites || [];
+    state.presets = r.presets || [];
+    cacheInitData();
+    document.getElementById('loginPwd').value = '';
+    showSetupView();
+  } catch (e) {
+    errEl.textContent = '連線失敗，請檢查網絡或 GAS URL。';
+  } finally {
+    btn.disabled = false; btn.textContent = '登入';
+  }
+}
+
+function manualLogout() {
+  if (!confirm('確定要登出嗎？（未上載的離線草稿仍會保留於本機）')) return;
+  closeModal('settingsModal');
+  logoutToLogin();
+}
+
+function logoutToLogin() {
+  localStorage.removeItem('sa_token'); localStorage.removeItem('sa_token_exp');
+  state.token = ''; state.expiresAt = 0;
+  document.getElementById('viewSetup').classList.add('hidden');
+  document.getElementById('viewAudit').classList.add('hidden');
+  document.getElementById('auditBottomBar').classList.add('hidden');
+  document.getElementById('btnBackHome').classList.add('hidden');
+  document.getElementById('viewLogin').classList.remove('hidden');
+}
+
+async function showSetupView() {
+  document.getElementById('viewLogin').classList.add('hidden');
+  document.getElementById('viewAudit').classList.add('hidden');
+  document.getElementById('auditBottomBar').classList.add('hidden');
+  document.getElementById('btnBackHome').classList.add('hidden');
+  document.getElementById('viewSetup').classList.remove('hidden');
+  renderSiteDropdown();
+
+  const draft = await idbGet('currentDraft');
+  const draftCard = document.getElementById('draftCard');
+  if (draft && draft.currentAudit) {
+    const displayName = getSiteDisplayName(draft.currentAudit.siteCode);
+    document.getElementById('draftInfo').textContent = `${displayName} · ${draft.currentAudit.auditDate} · 已有 ${draft.findings.length} 項未上載記錄`;
+    draftCard.style.display = 'block';
+  } else {
+    draftCard.style.display = 'none';
+  }
+}
+
+function backToSetup() { showSetupView(); }
+
+function getSiteDisplayName(siteCode) {
+  const real = state.siteNameMap[siteCode];
+  return real ? `${real} (${siteCode})` : siteCode;
+}
+
+function renderSiteDropdown() {
+  const sel = document.getElementById('setupSiteSelect');
+  sel.innerHTML = '';
+  const activeSites = state.sites.filter(s => s.Status !== 'Inactive');
+  if (activeSites.length === 0) {
+    sel.innerHTML = '<option value="">（請先按右上角 ⚙️ 新增地盤）</option>';
+    return;
+  }
+  activeSites.forEach(s => {
+    const opt = document.createElement('option');
+    opt.value = s.Site_ID;
+    opt.dataset.code = s.Site_Code;
+    opt.textContent = getSiteDisplayName(s.Site_Code);
+    sel.appendChild(opt);
+  });
+}
+
+function onSiteSelected() {}
+
+// ================= 開始巡查 & 草稿管理 =================
+async function startOrResumeAudit() {
+  const sel = document.getElementById('setupSiteSelect');
+  const siteId = sel.value;
+  if (!siteId) { alert('請先按右上角「⚙️ 設定」新增地盤。'); return; }
+  const siteCode = sel.options[sel.selectedIndex].dataset.code;
+  const auditDate = document.getElementById('setupDate').value || getLocalDateStr();
+  const weather = document.getElementById('setupWeather').value;
+  const auditedBy = document.getElementById('setupAuditedBy').value.trim();
+  const accompaniedBy = document.getElementById('setupAccompaniedBy').value.trim();
+  localStorage.setItem('sa_audited_by', auditedBy);
+
+  // 清空上一次巡查殘留的 RFI 輸入框，避免不同地盤交叉污染
+  document.getElementById('rfiNotInOrder').value = '';
+  document.getElementById('rfiPrevCount').value = '';
+  document.getElementById('rfiSummaryText').value = '';
+
+  state.currentAudit = {
+    clientAuditId: 'CA-' + Date.now() + '-' + Math.floor(Math.random()*9999),
+    siteId, siteCode, auditDate, weather, auditedBy, accompaniedBy,
+    rfiNotInOrder: '', rfiPrevCount: '', rfiSummary: ''
+  };
+  state.findings = [];
+  state.openCarryItems = [];
+  state.lastLocation = '';
+
+  try {
+    const r = await callGAS({ action: 'getOpenItems', siteId });
+    if (r.ok) {
+      state.openCarryItems = r.openItems || [];
+      if (r.lastRfiCount !== undefined && r.lastRfiCount !== '') {
+        state.currentAudit.rfiPrevCount = r.lastRfiCount;
+        document.getElementById('rfiPrevCount').value = r.lastRfiCount;
+      }
+    }
+  } catch (e) {}
+
+  await saveDraftState();
+  enterAuditView();
+}
+
+async function resumeDraft() {
+  const draft = await idbGet('currentDraft');
+  if (!draft) return;
+  state.currentAudit = draft.currentAudit;
+  state.findings = draft.findings || [];
+  state.openCarryItems = draft.openCarryItems || [];
+  document.getElementById('rfiNotInOrder').value = state.currentAudit.rfiNotInOrder || '';
+  document.getElementById('rfiPrevCount').value = state.currentAudit.rfiPrevCount || '';
+  document.getElementById('rfiSummaryText').value = state.currentAudit.rfiSummary || '';
+  enterAuditView();
+}
+
+async function discardDraft() {
+  if (!confirm('確定要丟棄離線草稿？所有未上載記錄將會刪除。')) return;
+  await idbClear('currentDraft');
+  document.getElementById('draftCard').style.display = 'none';
+}
+
+async function saveDraftState() {
+  if (!state.currentAudit) return;
+  state.currentAudit.rfiNotInOrder = document.getElementById('rfiNotInOrder').value;
+  state.currentAudit.rfiPrevCount = document.getElementById('rfiPrevCount').value;
+  state.currentAudit.rfiSummary = document.getElementById('rfiSummaryText').value;
+  await idbSet('currentDraft', {
+    currentAudit: state.currentAudit,
+    findings: state.findings,
+    openCarryItems: state.openCarryItems
+  });
+}
+
+function enterAuditView() {
+  document.getElementById('viewSetup').classList.add('hidden');
+  document.getElementById('viewAudit').classList.remove('hidden');
+  document.getElementById('auditBottomBar').classList.remove('hidden');
+  document.getElementById('btnBackHome').classList.remove('hidden');
+  document.getElementById('auditSiteLabel').textContent = getSiteDisplayName(state.currentAudit.siteCode);
+  document.getElementById('auditMetaLabel').textContent = `${state.currentAudit.auditDate} · ${state.currentAudit.weather}`;
+  document.getElementById('carryCount').textContent = state.openCarryItems.length;
+
+  renderTradePills();
+  renderQuickChips();
+  resetForm();
+  renderFindingsList();
+}
+
+// ================= 分類、工種、快選積木 =================
+function switchCategory(cat) {
+  state.currentCategory = cat;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.cat === cat));
+  document.getElementById('tradeSection').classList.toggle('hidden', cat !== 'Quality');
+  document.getElementById('rfiSummaryCard').classList.toggle('hidden', cat !== 'RFI');
+  renderQuickChips();
+}
+
+function renderTradePills() {
+  const wrap = document.getElementById('tradePills');
+  wrap.innerHTML = '';
+  TRADES.forEach(tr => {
+    const el = document.createElement('span');
+    el.className = 'chip' + (state.currentTrade === tr ? ' active' : '');
+    el.textContent = tr;
+    el.onclick = () => { state.currentTrade = tr; renderTradePills(); renderQuickChips(); };
+    wrap.appendChild(el);
+  });
+}
+
+function getPresetValues(type, cat, trade) {
+  return state.presets
+    .filter(p => p.Type === type && (p.Category === cat || p.Category === 'All') && (p.Trade === trade || p.Trade === 'All' || p.Trade === 'General'))
+    .map(p => String(p.Text || ''));
+}
+
+function renderQuickChips() {
+  const cat = state.currentCategory;
+  const trade = cat === 'Quality' ? state.currentTrade : 'General';
+
+  fillChips('itemChips', getPresetValues('Item', cat, trade), txt => { document.getElementById('fItem').value = txt; });
+  const locs = getPresetValues('Location', 'All', 'All');
+  fillChips('locationChips', locs.length ? locs : DEFAULT_FLOORS, txt => {
+    const el = document.getElementById('fLocation');
+    el.value = el.value ? (el.value.trim() + ' ' + txt) : txt;
+  }, 'chip-floor');
+  fillChips('descChips', getPresetValues('Desc', cat, trade), txt => {
+    const el = document.getElementById('fDesc');
+    el.value = el.value ? (el.value.trim() + ' ' + txt) : txt;
+  });
+  fillChips('partyChips', getPresetValues('Party', 'All', 'All'), txt => appendToActiveAction(txt), 'chip-party');
+  fillChips('actionChips', getPresetValues('Action', 'All', 'All'), txt => appendToActiveAction(txt));
+}
+
+function fillChips(id, items, onClick, extraClass = '') {
+  const wrap = document.getElementById(id);
+  wrap.innerHTML = '';
+  items.forEach(txt => {
+    const sp = document.createElement('span');
+    sp.className = 'chip ' + extraClass;
+    sp.textContent = txt;
+    sp.onclick = () => onClick(txt);
+    wrap.appendChild(sp);
+  });
+}
+
+function clearField(id) { document.getElementById(id).value = ''; }
+function copyLastLocation() {
+  if (state.lastLocation) document.getElementById('fLocation').value = state.lastLocation;
+  else alert('暫時未有上一項位置記錄。');
+}
+
+function applyRfiTemplate(n) {
+  const x = document.getElementById('rfiNotInOrder').value || '[X]';
+  const y = document.getElementById('rfiPrevCount').value || '[Y]';
+  const el = document.getElementById('rfiSummaryText');
+  if (n === 1) el.value = `${x} RFIs are currently "Not in Order" (vs ${y} in last audit).`;
+  if (n === 2) el.value = `[Old] outstanding from previous audit + [New] newly issued this period.`;
+  if (n === 3) el.value = `No structural-related "Not in Order" RFI in this period.`;
+  saveDraftState();
+}
+
+function setStatus(st) {
+  state.currentStatus = st;
+  document.querySelectorAll('.status-pill').forEach(p => p.classList.toggle('selected', p.dataset.st === st));
+}
+
+// ================= 多條 Follow-up Actions =================
+function addActionRow(val = '') {
+  const wrap = document.getElementById('actionsContainer');
+  const row = document.createElement('div');
+  row.className = 'action-row';
+  const inp = document.createElement('input');
+  inp.type = 'text'; inp.value = val; inp.placeholder = '如：PSE to verify compliance with CoP.';
+  inp.onfocus = () => { state.activeActionInput = inp; };
+  const clr = document.createElement('button');
+  clr.type = 'button'; clr.className = 'clear-btn'; clr.style.padding = '9px 10px';
+  clr.textContent = '×';
+  clr.onclick = () => {
+    if (wrap.children.length > 1) row.remove();
+    else inp.value = '';
+  };
+  row.appendChild(inp); row.appendChild(clr); wrap.appendChild(row);
+  state.activeActionInput = inp;
+}
+
+function appendToActiveAction(txt) {
+  if (!state.activeActionInput || !document.body.contains(state.activeActionInput)) {
+    const first = document.querySelector('#actionsContainer input');
+    if (first) state.activeActionInput = first;
+    else { addActionRow(''); }
+  }
+  const el = state.activeActionInput;
+  el.value = el.value ? (el.value.trim() + ' ' + txt) : txt;
+  el.focus();
+}
+
+function getActionsValues() {
+  return Array.from(document.querySelectorAll('#actionsContainer input'))
+    .map(i => i.value.trim()).filter(Boolean);
+}
+
+// ================= 相片壓縮 (洗走 EXIF/GPS) + 標註畫板 =================
+async function handlePhotoFiles(fileList) {
+  if (!fileList || !fileList.length) return;
+  for (const file of fileList) {
+    if (state.currentPhotos.length >= 3) { alert('每項最多附 3 張相片。'); break; }
+    const b64 = await compressImageCleanExif(file, 1000, 0.78);
+    state.currentPhotos.push(b64);
+  }
+  document.getElementById('photoInputCam').value = '';
+  document.getElementById('photoInputGal').value = '';
+  renderPhotosPreview();
+}
+
+function compressImageCleanExif(file, maxW, quality) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function renderPhotosPreview() {
+  const wrap = document.getElementById('photosPreview');
+  wrap.innerHTML = '';
+  state.currentPhotos.forEach((b64, idx) => {
+    const div = document.createElement('div');
+    div.className = 'photo-thumb';
+    div.innerHTML = `<img src="${b64}" onclick="openDrawModal(${idx})" /><button onclick="removePhoto(${idx})">×</button><div class="edit-tag" onclick="openDrawModal(${idx})">標註</div>`;
+    wrap.appendChild(div);
+  });
+}
+function removePhoto(idx) { state.currentPhotos.splice(idx, 1); renderPhotosPreview(); }
+
+// 畫板邏輯 (紅圈 / 箭咀 / Undo)
+let drawIdx = -1, drawTool = 'circle', drawShapes = [], baseImgObj = null, isDrawing = false, startPt = null;
+function setDrawTool(tool) {
+  drawTool = tool;
+  document.getElementById('toolCircle').className = 'btn btn-sm ' + (tool==='circle' ? 'btn-primary' : 'btn-outline');
+  document.getElementById('toolArrow').className = 'btn btn-sm ' + (tool==='arrow' ? 'btn-primary' : 'btn-outline');
+}
+function openDrawModal(idx) {
+  drawIdx = idx; drawShapes = [];
+  const img = new Image();
+  img.onload = () => {
+    baseImgObj = img;
+    const c = document.getElementById('drawCanvas');
+    c.width = img.width; c.height = img.height;
+    redrawCanvas();
+    document.getElementById('drawModal').classList.add('open');
+  };
+  img.src = state.currentPhotos[idx];
+}
+function getCanvasPt(e) {
+  const c = document.getElementById('drawCanvas');
+  const rect = c.getBoundingClientRect();
+  const touch = e.touches ? e.touches[0] : e;
+  return {
+    x: (touch.clientX - rect.left) * (c.width / rect.width),
+    y: (touch.clientY - rect.top) * (c.height / rect.height)
+  };
+}
+const canvasEl = document.getElementById('drawCanvas');
+canvasEl.addEventListener('pointerdown', e => { isDrawing = true; startPt = getCanvasPt(e); canvasEl.setPointerCapture(e.pointerId); });
+canvasEl.addEventListener('pointermove', e => {
+  if (!isDrawing) return;
+  const cur = getCanvasPt(e);
+  redrawCanvas();
+  drawOneShape(canvasEl.getContext('2d'), { type: drawTool, x1: startPt.x, y1: startPt.y, x2: cur.x, y2: cur.y });
+});
+canvasEl.addEventListener('pointerup', e => {
+  if (!isDrawing) return;
+  isDrawing = false;
+  const cur = getCanvasPt(e);
+  if (Math.hypot(cur.x - startPt.x, cur.y - startPt.y) > 8) {
+    drawShapes.push({ type: drawTool, x1: startPt.x, y1: startPt.y, x2: cur.x, y2: cur.y });
+  }
+  redrawCanvas();
+});
+function undoDraw() { drawShapes.pop(); redrawCanvas(); }
+function redrawCanvas() {
+  const ctx = canvasEl.getContext('2d');
+  ctx.drawImage(baseImgObj, 0, 0);
+  drawShapes.forEach(s => drawOneShape(ctx, s));
+}
+function drawOneShape(ctx, s) {
+  ctx.strokeStyle = '#EF4444'; ctx.fillStyle = '#EF4444';
+  ctx.lineWidth = Math.max(5, Math.round(canvasEl.width / 130));
+  if (s.type === 'circle') {
+    const rx = Math.abs(s.x2 - s.x1) / 2, ry = Math.abs(s.y2 - s.y1) / 2;
+    const cx = (s.x1 + s.x2) / 2, cy = (s.y1 + s.y2) / 2;
+    ctx.beginPath(); ctx.ellipse(cx, cy, Math.max(rx,4), Math.max(ry,4), 0, 0, Math.PI*2); ctx.stroke();
+  } else {
+    const head = ctx.lineWidth * 3.5;
+    const angle = Math.atan2(s.y2 - s.y1, s.x2 - s.x1);
+    ctx.beginPath(); ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(s.x2, s.y2);
+    ctx.lineTo(s.x2 - head * Math.cos(angle - Math.PI/6), s.y2 - head * Math.sin(angle - Math.PI/6));
+    ctx.lineTo(s.x2 - head * Math.cos(angle + Math.PI/6), s.y2 - head * Math.sin(angle + Math.PI/6));
+    ctx.closePath(); ctx.fill();
+  }
+}
+function saveDrawing() {
+  if (drawIdx >= 0) {
+    state.currentPhotos[drawIdx] = canvasEl.toDataURL('image/jpeg', 0.8);
+    renderPhotosPreview();
+  }
+  closeModal('drawModal');
+}
+
+// ================= 儲存、編輯、刪除及自動重排編號 =================
+function renumberFindings() {
+  const counts = { Quality: 0, RFI: 0, Safety: 0 };
+  const prefix = { Quality: 'Q', RFI: 'R', Safety: 'S' };
+  state.findings.forEach(f => {
+    counts[f.category] = (counts[f.category] || 0) + 1;
+    f.refNo = prefix[f.category] + counts[f.category];
+  });
+}
+
+function resetForm() {
+  state.editingIndex = -1;
+  document.querySelector('#formHeading span').textContent = '新增記錄';
+  document.getElementById('btnCancelEdit').classList.add('hidden');
+  document.getElementById('btnSaveFinding').textContent = '加入記錄';
+  document.getElementById('fItem').value = '';
+  document.getElementById('fLocation').value = '';
+  document.getElementById('fDesc').value = '';
+  document.getElementById('actionsContainer').innerHTML = '';
+  addActionRow('');
+  setStatus('Open');
+  state.currentPhotos = [];
+  renderPhotosPreview();
+}
+
+async function saveFinding() {
+  const item = document.getElementById('fItem').value.trim();
+  const location = document.getElementById('fLocation').value.trim();
+  const description = document.getElementById('fDesc').value.trim();
+  if (!item && !description) { alert('請至少填寫抽查項目或觀察描述。'); return; }
+
+  const prev = state.editingIndex >= 0 ? state.findings[state.editingIndex] : null;
+  const findingObj = {
+    clientFindingId: prev ? prev.clientFindingId : ('CF-' + Date.now() + '-' + Math.floor(Math.random()*9999)),
+    category: state.currentCategory,
+    trade: state.currentCategory === 'Quality' ? state.currentTrade : '',
+    item, location, description,
+    status: state.currentStatus,
+    actions: getActionsValues(),
+    photos: state.currentPhotos.slice(),
+    carryFromId: prev ? (prev.carryFromId || '') : '',
+    carryOriginal: prev ? (prev.carryOriginal || null) : null
+  };
+
+  if (state.editingIndex >= 0) {
+    state.findings[state.editingIndex] = findingObj;
+  } else {
+    state.findings.push(findingObj);
+  }
+  if (location) state.lastLocation = location;
+  renumberFindings();
+  await saveDraftState();
+  renderFindingsList();
+  resetForm();
+}
+
+function editFinding(idx) {
+  const f = state.findings[idx];
+  state.editingIndex = idx;
+  switchCategory(f.category);
+  if (f.trade) { state.currentTrade = f.trade; renderTradePills(); renderQuickChips(); }
+  document.getElementById('fItem').value = f.item || '';
+  document.getElementById('fLocation').value = f.location || '';
+  document.getElementById('fDesc').value = f.description || '';
+  setStatus(f.status || 'Open');
+  const wrap = document.getElementById('actionsContainer');
+  wrap.innerHTML = '';
+  (f.actions && f.actions.length ? f.actions : ['']).forEach(a => addActionRow(a));
+  state.currentPhotos = (f.photos || []).slice();
+  renderPhotosPreview();
+  document.querySelector('#formHeading span').textContent = `編輯 ${f.refNo}`;
+  document.getElementById('btnCancelEdit').classList.remove('hidden');
+  document.getElementById('btnSaveFinding').textContent = '更新記錄';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+async function deleteFinding(idx) {
+  const f = state.findings[idx];
+  if (!confirm(`確定刪除 ${f.refNo} 嗎？刪除後編號會自動重新排順。`)) return;
+  // 若屬上期帶入項目，刪除時自動放回「上期未清」清單
+  if (f.carryOriginal) {
+    state.openCarryItems.push(f.carryOriginal);
+    document.getElementById('carryCount').textContent = state.openCarryItems.length;
+  }
+  state.findings.splice(idx, 1);
+  if (state.editingIndex === idx) resetForm();
+  else if (state.editingIndex > idx) state.editingIndex--;
+  renumberFindings();
+  await saveDraftState();
+  renderFindingsList();
+}
+
+function renderFindingsList() {
+  document.getElementById('savedCountBadge').textContent = `${state.findings.length} 項`;
+  const wrap = document.getElementById('findingsList');
+  if (state.findings.length === 0) { wrap.innerHTML = '<p class="muted">暫未有記錄。</p>'; return; }
+  wrap.innerHTML = '';
+  state.findings.forEach((f, idx) => {
+    const cls = String(f.status || 'Open').replace(/\s+/g, '');
+    const div = document.createElement('div');
+    div.className = `finding-item ${cls}`;
+    div.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+        <div><span class="badge badge-ref">${escapeHtml(f.refNo)}</span><span class="badge badge-${cls}">${escapeHtml(f.status)}</span> <strong style="font-size:13.5px;">${f.trade ? '[' + escapeHtml(f.trade) + '] ' : ''}${escapeHtml(f.item || '')}</strong></div>
+        <div style="display:flex; gap:4px; flex:0 0 auto;">
+          <button class="btn btn-outline btn-sm" onclick="editFinding(${idx})">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteFinding(${idx})">Del</button>
+        </div>
+      </div>
+      ${f.location ? `<div class="muted" style="margin-top:4px;">📍 ${escapeHtml(f.location)}</div>` : ''}
+      <div style="font-size:13px; margin-top:4px;">${escapeHtml(f.description || '')}</div>
+      ${f.photos && f.photos.length ? `<div class="muted" style="margin-top:4px;">📷 ${f.photos.length} 張相片</div>` : ''}
+    `;
+    wrap.appendChild(div);
+  });
+}
+
+// ================= Carry-forward 彈窗 =================
+function openCarryForwardModal() {
+  const wrap = document.getElementById('carryListContainer');
+  if (state.openCarryItems.length === 0) {
+    wrap.innerHTML = '<p class="muted">此地盤上期沒有未清項目。</p>';
+  } else {
+    wrap.innerHTML = '';
+    state.openCarryItems.forEach((it, idx) => {
+      const origSt = (it.Status === 'Critical') ? 'Critical' : 'Open';
+      const div = document.createElement('div');
+      div.className = 'finding-item ' + origSt;
+      div.innerHTML = `
+        <div><strong>${escapeHtml(it.Ref_No)} [${escapeHtml(it.Category)}]</strong> ${escapeHtml(it.Item || '')} <span class="badge badge-${origSt}">${escapeHtml(origSt)}</span></div>
+        <div class="muted">${escapeHtml(it.Location || '')} · ${escapeHtml(it.Description || '')}</div>
+        <div class="row" style="margin-top:6px;">
+          <button class="btn btn-success btn-sm" onclick="pullCarryItem(${idx}, 'Closed')">標記 Closed 帶入</button>
+          <button class="btn btn-outline btn-sm" onclick="pullCarryItem(${idx}, '${origSt}')">維持 ${escapeHtml(origSt)} 帶入</button>
+        </div>
+      `;
+      wrap.appendChild(div);
+    });
+  }
+  document.getElementById('carryModal').classList.add('open');
+}
+
+async function pullCarryItem(idx, newStatus) {
+  const it = state.openCarryItems[idx];
+  let actions = [];
+  try { actions = JSON.parse(it.Actions_JSON || '[]'); } catch(e){}
+  state.findings.push({
+    clientFindingId: 'CF-' + Date.now() + '-' + Math.floor(Math.random()*9999),
+    category: it.Category || 'Quality',
+    trade: it.Trade || '',
+    item: it.Item || '',
+    location: it.Location || '',
+    description: it.Description || '',
+    status: newStatus,
+    actions, photos: [],
+    carryFromId: it.Finding_ID || '',
+    carryOriginal: it
+  });
+  state.openCarryItems.splice(idx, 1);
+  document.getElementById('carryCount').textContent = state.openCarryItems.length;
+  renumberFindings();
+  await saveDraftState();
+  renderFindingsList();
+  openCarryForwardModal();
+}
+
+// ================= 地盤管理與 JSON 對照表 =================
+function openSettingsModal() {
+  renderSitesManageList();
+  document.getElementById('settingsModal').classList.add('open');
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function renderSitesManageList() {
+  const wrap = document.getElementById('sitesListContainer');
+  if (state.sites.length === 0) { wrap.innerHTML = '<p class="muted">暫無地盤記錄。</p>'; return; }
+  wrap.innerHTML = '';
+  state.sites.forEach(s => {
+    const isActive = s.Status !== 'Inactive';
+    const row = document.createElement('div');
+    row.style = 'display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #E2E8F0; gap:8px;';
+
+    const info = document.createElement('div');
+    info.innerHTML = `<strong>${escapeHtml(getSiteDisplayName(s.Site_Code))}</strong><div class="muted">${escapeHtml(s.Contractor || '')} · ${escapeHtml(s.Status)}</div>`;
+
+    const btn = document.createElement('button');
+    btn.className = `btn btn-sm ${isActive ? 'btn-outline' : 'btn-primary'}`;
+    btn.textContent = isActive ? '設為完工' : '重新啟用';
+    btn.onclick = () => toggleSite(s.Site_ID, isActive ? 'Inactive' : 'Active');
+
+    row.appendChild(info);
+    row.appendChild(btn);
+    wrap.appendChild(row);
+  });
+}
+
+async function addNewSite() {
+  const code = document.getElementById('newSiteCode').value.trim();
+  const real = document.getElementById('newSiteReal').value.trim();
+  const contractor = document.getElementById('newSiteContractor').value.trim();
+  if (!code) { alert('請輸入雲端代號（如 Project A）。'); return; }
+  try {
+    const r = await callGAS({ action: 'addSite', siteCode: code, contractor });
+    if (!r.ok) { alert(r.error || '新增失敗'); return; }
+    state.sites.push(r.site);
+    cacheInitData();
+    if (real) {
+      state.siteNameMap[code] = real;
+      localStorage.setItem('sa_site_map', JSON.stringify(state.siteNameMap));
+    }
+    document.getElementById('newSiteCode').value = '';
+    document.getElementById('newSiteReal').value = '';
+    document.getElementById('newSiteContractor').value = '';
+    renderSitesManageList();
+    renderSiteDropdown();
+  } catch (e) {
+    alert('連線失敗，新增地盤需要網絡連線。');
+  }
+}
+
+async function toggleSite(siteId, newStatus) {
+  try {
+    const r = await callGAS({ action: 'toggleSiteStatus', siteId, status: newStatus });
+    if (r.ok) {
+      const target = state.sites.find(s => s.Site_ID === siteId);
+      if (target) target.Status = newStatus;
+      cacheInitData();
+      renderSitesManageList();
+      renderSiteDropdown();
+    } else {
+      alert(r.error || '更新失敗');
+    }
+  } catch (e) {
+    alert('連線失敗，更新地盤狀態需要網絡連線。');
+  }
+}
+
+function exportSiteMap() {
+  const blob = new Blob([JSON.stringify(state.siteNameMap, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'SiteAudit_NameMap.json'; a.click();
+  URL.revokeObjectURL(url);
+}
+function importSiteMap(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const obj = JSON.parse(e.target.result);
+      state.siteNameMap = Object.assign({}, state.siteNameMap, obj);
+      localStorage.setItem('sa_site_map', JSON.stringify(state.siteNameMap));
+      renderSitesManageList();
+      renderSiteDropdown();
+      alert('對照表匯入成功！');
+    } catch (err) { alert('JSON 格式錯誤'); }
+  };
+  reader.readAsText(file);
+}
+
+// ================= 分批上載與生成三格式報告 =================
+async function startUploadFlow() {
+  if (state.findings.length === 0 && !confirm('目前未有任何項目，確定仍要建立空報告嗎？')) return;
+  await saveDraftState();
+
+  document.getElementById('uploadTitle').textContent = '正在上載至雲端…';
+  document.getElementById('uploadResult').classList.add('hidden');
+  document.getElementById('btnUploadClose').classList.add('hidden');
+  document.getElementById('uploadBar').style.width = '5%';
+  document.getElementById('uploadModal').classList.add('open');
+
+  const totalSteps = state.findings.length + 2;
+  let done = 0;
+  const setProgress = (txt) => {
+    document.getElementById('uploadStepText').textContent = txt;
+    document.getElementById('uploadBar').style.width = Math.round((done / totalSteps) * 100) + '%';
+  };
+
+  try {
+    setProgress('建立巡查紀錄標頭…');
+    const hdr = await callGAS(Object.assign({ action: 'createAuditHeader' }, state.currentAudit));
+    if (!hdr.ok) throw new Error(hdr.error || '建立標頭失敗');
+    done++;
+
+    for (let i = 0; i < state.findings.length; i++) {
+      setProgress(`正在上載項目 ${i + 1} / ${state.findings.length} (${state.findings[i].refNo})…`);
+      // 不把前端暫存用的 carryOriginal 送到後端
+      const { carryOriginal, ...cleanFinding } = state.findings[i];
+      const uf = await callGAS({
+        action: 'uploadFinding',
+        auditId: hdr.auditId,
+        siteId: state.currentAudit.siteId,
+        folderId: hdr.folderId,
+        finding: cleanFinding
+      });
+      if (!uf.ok) throw new Error(uf.error || `項目 ${state.findings[i].refNo} 上載失敗`);
+      done++;
+    }
+
+    setProgress('正在生成 Google Docs / Word (.docx) / PDF 及 Gmail 草稿…');
+    const gen = await callGAS({ action: 'generateReports', auditId: hdr.auditId });
+    if (!gen.ok) throw new Error(gen.error || '生成報告失敗');
+    done = totalSteps;
+    setProgress('全部完成！');
+
+    await idbClear('currentDraft');
+    document.getElementById('uploadTitle').textContent = '✅ 上載及報告生成完成';
+    const resEl = document.getElementById('uploadResult');
+    resEl.innerHTML = `
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <a class="btn btn-outline btn-sm" href="${escapeHtml(gen.pdfUrl)}" target="_blank">📄 開啟 PDF 報告</a>
+        <a class="btn btn-outline btn-sm" href="${escapeHtml(gen.docsUrl)}" target="_blank">📝 開啟 Google Docs 編輯</a>
+        ${gen.docxUrl ? `<a class="btn btn-outline btn-sm" href="${escapeHtml(gen.docxUrl)}" target="_blank">📘 開啟 Word (.docx)</a>` : ''}
+        <a class="btn btn-outline btn-sm" href="${escapeHtml(gen.folderUrl)}" target="_blank">📁 開啟 Drive 歸檔資料夾</a>
+      </div>
+      <p class="muted" style="margin-top:8px;">Gmail 草稿已自動建立並放入你嘅草稿箱。</p>
+      ${gen.warnings && gen.warnings.length ? `<p style="color:#B45309; font-size:12px;">注意：${escapeHtml(gen.warnings.join('；'))}</p>` : ''}
+    `;
+    resEl.classList.remove('hidden');
+    document.getElementById('btnUploadClose').classList.remove('hidden');
+  } catch (e) {
+    document.getElementById('uploadTitle').textContent = '⚠️ 上載中斷';
+    document.getElementById('uploadStepText').textContent = `${e.message}（離線草稿已安全保留，網絡穩定後可重試，系統會自動去重。）`;
+    document.getElementById('btnUploadClose').classList.remove('hidden');
+  }
+}
+
+function finishUploadClose() {
+  closeModal('uploadModal');
+  if (document.getElementById('uploadTitle').textContent.includes('✅')) {
+    showSetupView();
+  }
+}
+
+// 註冊離線快取 Service Worker
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
