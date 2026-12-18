@@ -167,7 +167,8 @@
     <h1>SiteAudit</h1>
     <span class="sub" id="headerSub">Bi-Weekly Site Audit</span>
   </div>
-  <div style="display:flex; gap:6px;">
+<div style="display:flex; gap:6px;">
+    <button class="icon-btn" id="btnHistory" onclick="openHistoryModal()">🕒 紀錄</button>
     <button class="icon-btn" id="btnSettings" onclick="openSettingsModal()">⚙️ 設定</button>
     <button class="icon-btn hidden" id="btnBackHome" onclick="backToSetup()">返回</button>
   </div>
@@ -419,6 +420,20 @@
   </div>
 </div>
 
+<!-- Modal 5: 歷史巡查紀錄 (連結版) -->
+<div class="modal-backdrop" id="historyModal">
+  <div class="modal">
+    <h3>🕒 歷史巡查紀錄</h3>
+    <select id="historySiteFilter" onchange="loadHistoryList()" style="margin-bottom:10px;">
+      <option value="ALL">全部地盤</option>
+    </select>
+    <div id="historyListContainer" style="max-height:60vh; overflow-y:auto;">
+      <p class="muted">載入中…</p>
+    </div>
+    <button class="btn btn-primary" style="margin-top:12px;" onclick="closeModal('historyModal')">關閉</button>
+  </div>
+</div>
+  
 <script>
 // ================= 設定與工具函數 =================
 const GAS_URL = 'https://script.google.com/macros/s/AKfycbx0VzXYxInuZVLmSFtFV79fgMPMUmjk92d5i9Ps44ijTG7QGMHePep-TGTfNw2s1Ljg/exec';
@@ -1290,6 +1305,75 @@ function finishUploadClose() {
   }
 }
 
+// ================= 歷史巡查紀錄 (連結版) =================
+function openHistoryModal() {
+  if (!state.token) { alert('請先登入後再查閱歷史紀錄。'); return; }
+  const sel = document.getElementById('historySiteFilter');
+  const prevVal = sel.value || 'ALL';
+  sel.innerHTML = '<option value="ALL">全部地盤</option>';
+  state.sites.forEach(s => {
+    const opt = document.createElement('option');
+    opt.value = s.Site_ID;
+    opt.textContent = getSiteDisplayName(s.Site_Code);
+    sel.appendChild(opt);
+  });
+  // 如果正在某個地盤巡查中，預設篩選該地盤
+  if (state.currentAudit && !document.getElementById('viewAudit').classList.contains('hidden')) {
+    sel.value = state.currentAudit.siteId;
+  } else if (Array.from(sel.options).some(o => o.value === prevVal)) {
+    sel.value = prevVal;
+  }
+  document.getElementById('historyModal').classList.add('open');
+  loadHistoryList();
+}
+
+async function loadHistoryList() {
+  const wrap = document.getElementById('historyListContainer');
+  const siteId = document.getElementById('historySiteFilter').value || 'ALL';
+  wrap.innerHTML = '<p class="muted">載入中…</p>';
+  try {
+    const r = await callGAS({ action: 'getHistory', siteId });
+    if (!r.ok) {
+      wrap.innerHTML = `<p style="color:var(--red); font-size:13px;">讀取失敗：${escapeHtml(r.error || '未知錯誤')}</p>`;
+      return;
+    }
+    const list = r.history || [];
+    if (list.length === 0) {
+      wrap.innerHTML = '<p class="muted">暫時未有歷史巡查紀錄。</p>';
+      return;
+    }
+    wrap.innerHTML = '';
+    list.forEach(h => {
+      const st = h.stats || { total: 0, critical: 0, open: 0, inOrder: 0 };
+      const borderCls = st.critical > 0 ? 'Critical' : (st.open > 0 ? '' : 'InOrder');
+      const div = document.createElement('div');
+      div.className = `finding-item ${borderCls}`;
+      div.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px;">
+          <strong style="font-size:13.5px; color:var(--navy);">${escapeHtml(getSiteDisplayName(h.siteCode))}</strong>
+          <span class="badge badge-ref" style="margin:0; flex:0 0 auto;">${escapeHtml(h.auditDate)}</span>
+        </div>
+        <div class="muted" style="margin-top:3px;">${escapeHtml(h.auditId)} · ${escapeHtml(h.weather)}</div>
+        <div style="font-size:12px; margin-top:5px;">
+          共 <strong>${st.total}</strong> 項
+          ${st.critical ? ` · <span style="color:var(--red); font-weight:700;">${st.critical} Critical</span>` : ''}
+          ${st.open ? ` · <span style="color:#B45309; font-weight:700;">${st.open} Open</span>` : ''}
+          ${st.inOrder ? ` · <span style="color:var(--green); font-weight:700;">${st.inOrder} OK/Closed</span>` : ''}
+        </div>
+        ${h.rfiNotInOrder !== '' ? `<div class="muted" style="margin-top:2px;">RFI Not in Order: ${escapeHtml(h.rfiNotInOrder)}</div>` : ''}
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
+          ${h.pdfUrl ? `<a class="btn btn-outline btn-sm" href="${escapeHtml(h.pdfUrl)}" target="_blank">📄 PDF</a>` : ''}
+          ${h.docxUrl ? `<a class="btn btn-outline btn-sm" href="${escapeHtml(h.docxUrl)}" target="_blank">📘 Word</a>` : ''}
+          ${h.docsUrl ? `<a class="btn btn-outline btn-sm" href="${escapeHtml(h.docsUrl)}" target="_blank">📝 Docs</a>` : ''}
+        </div>
+      `;
+      wrap.appendChild(div);
+    });
+  } catch (e) {
+    wrap.innerHTML = '<p style="color:var(--red); font-size:13px;">連線失敗，請檢查網絡連線。</p>';
+  }
+}
+  
 // 註冊離線快取 Service Worker
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
