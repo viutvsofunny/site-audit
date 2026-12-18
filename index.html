@@ -1139,6 +1139,7 @@ async function pullCarryItem(idx, newStatus) {
 
 // ================= 地盤管理與 JSON 對照表 =================
 function openSettingsModal() {
+  if (!state.token) { alert('請先登入後再管理設定。'); return; }
   renderSitesManageList();
   document.getElementById('settingsModal').classList.add('open');
 }
